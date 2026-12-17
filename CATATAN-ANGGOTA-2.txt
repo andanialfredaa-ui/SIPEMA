@@ -1,0 +1,44 @@
+SIPEMA | Anggota 2 (Frontend & Pengelolaan)
+
+CARA PAKAI
+Salin isi folder SIPEMA ini ke folder project (timpa file yang sama), lalu:
+  php artisan migrate        # menambah 7 kolom serah terima/pengembalian di tabel peminjaman
+  php artisan test --filter=AnggotaDuaTest
+Tidak ada file .env, vendor, atau database di paket ini.
+
+FILE BARU (14)  - tidak ada di versi Anggota 1
+  app/Http/Controllers/KategoriController.php        CRUD Master 2
+  app/Http/Controllers/SerahTerimaController.php     Transaksi 3
+  app/Http/Controllers/PengembalianController.php    Transaksi 4
+  app/Services/DashboardService.php                  data dashboard per role
+  app/Support/Tanggal.php                            format tanggal Indonesia
+  app/View/Composers/NavComposer.php                 menu + badge di layout
+  database/migrations/2026_12_18_000001_...php       kolom baru di peminjaman
+  resources/views/{kategori/index,kategori/form,serah-terima,pengembalian}.blade.php
+  resources/views/components/status.blade.php        badge status
+  routes/anggota2.php                                rute bagian Anggota 2
+  tests/Feature/AnggotaDuaTest.php
+
+FILE MILIK BERSAMA YANG DIUBAH (8) - periksa saat merge
+  routes/web.php                    +1 baris di akhir: require __DIR__.'/anggota2.php';
+  app/Models/Peminjaman.php         +3 method di akhir: penyerah(), penerima(), getTerlambatAttribute()
+  app/Providers/AppServiceProvider  isi boot(): satu baris View::composer(...)
+  app/Http/Controllers/PortalController.php   hanya catalog() dan dashboard(); login/register/logout TIDAK diubah
+  resources/views/layout.blade.php, catalog.blade.php, dashboard.blade.php   (jobdesk Anggota 2)
+  public/sipema.css                 aturan lama tidak diubah; tambahan ada di bagian bawah
+
+TIDAK DIUBAH: BarangController, PeminjamanController, peminjaman/barang/detail/form-barang/login/register views,
+migrasi dan seeder Anggota 1, tes Anggota 1, .env.
+
+KESEPAKATAN STOK (sesuai MULAI-DI-SINI.txt Anggota 1)
+  menunggu/ditolak : stok tetap
+  disetujui        : stok dikurangi sekali (Anggota 1)
+  serah terima     : stok TIDAK berubah (disetujui -> dipinjam)
+  pengembalian     : stok + jumlah_kembali, sekali (dipinjam -> dikembalikan)
+Status baru: dipinjam, dikembalikan. Unit yang tidak kembali (rusak/hilang) tidak menambah stok dan wajib dicatat.
+
+UNTUK DIBICARAKAN DENGAN TIM
+  1. Pengajuan yang disetujui tapi tidak pernah diambil membuat stok tertahan terus (belum ada pembatalan setelah disetujui).
+  2. Tes Anggota 1 memakai ID tetap (barang_id 1, /peminjaman/1): di PostgreSQL gagal bila dijalankan berurutan, lolos bila sendiri.
+  3. tests/Feature/ExampleTest.php bawaan Laravel gagal (tanpa RefreshDatabase); hapus atau tambahkan RefreshDatabase.
+  4. .env di zip berisi kata sandi database: jangan di-commit.

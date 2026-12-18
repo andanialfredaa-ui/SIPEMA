@@ -65,7 +65,11 @@ return [
     |
     */
 
+<<<<<<< HEAD
+    'timezone' => 'Asia/Jakarta',
+=======
     'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
+>>>>>>> origin/main
 
     /*
     |--------------------------------------------------------------------------
@@ -124,4 +128,7 @@ return [
     ],
 
 ];
+<<<<<<< HEAD
+=======
 
+>>>>>>> origin/main

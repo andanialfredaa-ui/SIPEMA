@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+<<<<<<< HEAD
+        \Illuminate\Support\Facades\View::composer('layout', \App\View\Composers\NavComposer::class);
+=======
         //
+>>>>>>> origin/main
     }
 }

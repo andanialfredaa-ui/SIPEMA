@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SIPEMA — Sistem Peminjaman & Inventaris Barang Kantor
 
 Aplikasi Laravel 12 dengan 3 role: **Admin Sarpras**, **Manager**, dan **Pegawai**.
@@ -80,3 +81,7 @@ php artisan test
 ```
 
 15 feature test mencakup alur lengkap, validasi, otorisasi tiap role, CRUD barang & kategori, halaman serah terima/pengembalian, notifikasi, dan command jatuh tempo.
+=======
+# SIPEMA
+SIPEMA adalah aplikasi berbasis web yang dirancang untuk mengelola inventaris aset atau barang kantor serta memfasilitasi proses pengajan dan persetujuan (approval) peminjaman barang secara digital. 
+>>>>>>> origin/main

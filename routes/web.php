@@ -24,6 +24,9 @@ Route::middleware('auth')->group(function(){
  Route::post('/peminjaman',[PeminjamanController::class,'store'])->middleware(CheckRole::class.':pegawai')->name('peminjaman.store');
  Route::patch('/peminjaman/{peminjaman}',[PeminjamanController::class,'putuskan'])->middleware(CheckRole::class.':manager')->name('peminjaman.putuskan');
 });
+<<<<<<< HEAD
 
 // Anggota 2: kategori, serah terima, pengembalian
 require __DIR__.'/anggota2.php';
+=======
+>>>>>>> origin/main

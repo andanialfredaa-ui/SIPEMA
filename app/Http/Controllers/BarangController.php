@@ -1,11 +1,12 @@
 <?php
-<<<<<<< HEAD
 
 namespace App\Http\Controllers;
 
 use App\Models\{Barang, Kategori, Peminjaman, PeminjamanDetail};
 use App\Services\BarangService;
 use DomainException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -84,6 +85,24 @@ class BarangController extends Controller
 
     public function update(Request $r, Barang $barang)
     {
+        return DB::transaction(function () use ($r, $barang) {
+            $locked = Barang::lockForUpdate()->findOrFail($barang->id);
+            if ($r->hasAny(['stok', 'stok_awal'])) {
+                $r->validate(['stok_awal' => 'required|integer', 'stok' => 'required|integer|min:0|max:2147483647']);
+                if ((int) $locked->stok !== $r->integer('stok_awal')) {
+                    throw ValidationException::withMessages(['stok' => 'Stok berubah. Periksa data terbaru sebelum menyimpan.']);
+                }
+                $delta = $r->integer('stok') - $locked->stok;
+                if ($delta) {
+                    $locked = $this->service->sesuaikanStok($locked, $r->user(), $delta, 'Perubahan stok melalui edit barang');
+                }
+            }
+            return $this->simpanPerubahan($r, $locked);
+        });
+    }
+
+    private function simpanPerubahan(Request $r, Barang $barang)
+    {
         $data = $r->validate([
             'kode_aset' => ['required', 'string', 'max:30', Rule::unique('barang', 'kode_aset')->ignore($barang->id)],
             'nama_barang' => 'required|string|max:150',
@@ -105,7 +124,7 @@ class BarangController extends Controller
             }
             $data['foto'] = $r->file('foto')->store('barang', 'public');
         }
-        $data['is_active'] = $r->boolean('is_active');
+        $data['is_active'] = $r->has('stok_awal') && !$r->has('is_active') ? $barang->is_active : $r->boolean('is_active');
         $data['spesifikasi'] = ($data['spesifikasi'] ?? null) ?: '-';
         unset($data['kategori_baru']);
 
@@ -118,7 +137,15 @@ class BarangController extends Controller
     /** Hapus hanya jika belum pernah dipinjam; kalau sudah, sarankan nonaktifkan agar riwayat tetap utuh. */
     public function destroy(Request $r, Barang $barang)
     {
-        if ($barang->detailPeminjaman()->exists()) {
+        return DB::transaction(function () use ($r, $barang) {
+            $locked = Barang::lockForUpdate()->findOrFail($barang->id);
+            return $this->hapusBarang($r, $locked);
+        });
+    }
+
+    private function hapusBarang(Request $r, Barang $barang)
+    {
+        if ($barang->detailPeminjaman()->exists() || $barang->peminjaman()->exists()) {
             return back()->withErrors(['aksi' => "{$barang->nama_barang} sudah punya riwayat peminjaman. Nonaktifkan lewat menu Ubah agar riwayat tetap tersimpan."]);
         }
         if ($barang->foto) {
@@ -147,46 +174,4 @@ class BarangController extends Controller
 
         return back()->with('ok', 'Stok diperbarui.');
     }
-=======
-namespace App\Http\Controllers;
-use App\Models\{Barang,Kategori};
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\DB;
-class BarangController extends Controller {
- public function index(){return view('barang', ['items'=>Barang::with('kategori')->latest('id')->paginate(15)]);}
- public function show(Barang $barang){return view('detail',compact('barang'));}
- public function create(){return $this->edit(new Barang);}
- public function edit(Barang $barang){return view('form-barang',['barang'=>$barang,'kategori'=>Kategori::orderBy('nama_kategori')->get()]);}
- private function data(Request $r,Barang $barang):array {
- return $r->validate([
- 'kode_aset'=>['required','string','max:255',Rule::unique('barang')->ignore($barang)],
- 'nama_barang'=>'required|string|max:255','kategori_id'=>'required|integer|exists:kategori,id',
- 'stok'=>'required|integer|min:0|max:2147483647','kondisi_fisik'=>'required|string|max:255',
- 'lokasi_penyimpanan'=>'required|string|max:255','spesifikasi'=>'required|string|max:5000']);
- }
- public function store(Request $r){
- Barang::create($this->data($r,new Barang));
- return to_route('barang.index')->with('ok','Barang ditambahkan.');
- }
- public function update(Request $r,Barang $barang){
- $data=$this->data($r,$barang);
- $r->validate(['stok_awal'=>'required|integer']);
- $updated=DB::transaction(function()use($r,$barang,$data){
- $item=Barang::lockForUpdate()->findOrFail($barang->id);
- if((int)$item->stok!==$r->integer('stok_awal'))return false;
- return $item->update($data);
- });
- if(!$updated)return to_route('barang.edit',$barang)->withErrors(['stok'=>'Stok berubah. Periksa data terbaru sebelum menyimpan.']);
- return to_route('barang.index')->with('ok','Barang diperbarui.');
- }
- public function destroy(Barang $barang){
- return DB::transaction(function()use($barang){
- $item=Barang::lockForUpdate()->findOrFail($barang->id);
- if($item->peminjaman()->exists())return back()->withErrors(['barang'=>'Barang dengan riwayat peminjaman tidak bisa dihapus.']);
- $item->delete();
- return to_route('barang.index')->with('ok','Barang dihapus.');
- });
- }
->>>>>>> origin/main
 }

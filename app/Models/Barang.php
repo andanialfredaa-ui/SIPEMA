@@ -1,5 +1,4 @@
 <?php
-<<<<<<< HEAD
 
 namespace App\Models;
 
@@ -20,6 +19,7 @@ class Barang extends Model
 
     public function kategori() { return $this->belongsTo(Kategori::class); }
     public function pembuat() { return $this->belongsTo(User::class, 'created_by'); }
+    public function peminjaman() { return $this->hasMany(Peminjaman::class); }
     public function detailPeminjaman() { return $this->hasMany(PeminjamanDetail::class); }
     public function mutasi() { return $this->hasMany(StokMutasi::class)->latest('id'); }
 
@@ -36,9 +36,3 @@ class Barang extends Model
         return max(0, $this->stok_total - $this->stok);
     }
 }
-=======
-namespace App\Models;
-use Illuminate\Database\Eloquent\Model;
-class Barang extends Model {protected $table='barang'; protected $fillable=['kode_aset','nama_barang','kategori_id','stok','kondisi_fisik','lokasi_penyimpanan','spesifikasi']; public function kategori(){return $this->belongsTo(Kategori::class);} public function peminjaman(){return $this->hasMany(Peminjaman::class);} }
-
->>>>>>> origin/main
